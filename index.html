@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CAPS Event Rush</title>
+<style>
+body{font-family:Arial;margin:0;background:#0f172a;color:white;text-align:center}
+.container{max-width:1000px;margin:auto;padding:20px}
+#game{position:relative;height:420px;background:#1e293b;border-radius:12px;margin:20px 0;overflow:hidden}
+.item{position:absolute;padding:10px;border-radius:10px;color:black;font-weight:bold;cursor:grab}
+.zones{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.zone{background:#334155;padding:15px;border-radius:10px;min-height:80px}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>🎉 CAPS Event Rush</h1>
+<p>Organize the CAPS event! Drag items to the correct zone before time runs out.</p>
+<h3>Score: <span id="score">0</span> | Time: <span id="time">60</span></h3>
+
+<div id="game"></div>
+
+<div class="zones">
+<div class="zone" data-type="student">👨‍🎓 Registration</div>
+<div class="zone" data-type="speaker">🎤 Stage</div>
+<div class="zone" data-type="sponsor">☕ VIP Area</div>
+<div class="zone" data-type="bug">🗑️ Bug Bin</div>
+</div>
+</div>
+
+<script>
+const game=document.getElementById('game');
+const scoreEl=document.getElementById('score');
+const timeEl=document.getElementById('time');
+
+let score=0,time=60,id=0;
+
+const types=[
+ {name:'👨‍🎓 Student',type:'student',color:'#93c5fd'},
+ {name:'🎤 Speaker',type:'speaker',color:'#fca5a5'},
+ {name:'☕ Sponsor',type:'sponsor',color:'#fde68a'},
+ {name:'🐛 Bug',type:'bug',color:'#86efac'}
+];
+
+function spawn(){
+ if(time<=0)return;
+ const t=types[Math.floor(Math.random()*types.length)];
+ const d=document.createElement('div');
+ d.className='item';
+ d.draggable=true;
+ d.id='i'+id++;
+ d.dataset.type=t.type;
+ d.textContent=t.name;
+ d.style.background=t.color;
+ d.style.left=Math.random()*700+'px';
+ d.style.top=Math.random()*300+'px';
+
+ d.addEventListener('dragstart',e=>{
+   e.dataTransfer.setData('text',d.id);
+ });
+
+ game.appendChild(d);
+
+ setTimeout(()=>{
+   if(document.getElementById(d.id)){
+     d.remove();
+     score=Math.max(0,score-5);
+     scoreEl.textContent=score;
+   }
+ },5000);
+}
+
+document.querySelectorAll('.zone').forEach(z=>{
+ z.addEventListener('dragover',e=>e.preventDefault());
+ z.addEventListener('drop',e=>{
+   e.preventDefault();
+   const id=e.dataTransfer.getData('text');
+   const el=document.getElementById(id);
+   if(!el)return;
+
+   if(el.dataset.type===z.dataset.type){
+      score+=10;
+   }else{
+      score-=5;
+   }
+   scoreEl.textContent=score;
+   el.remove();
+ });
+});
+
+setInterval(spawn,1200);
+
+const timer=setInterval(()=>{
+ time--;
+ timeEl.textContent=time;
+ if(time<=0){
+   clearInterval(timer);
+   game.innerHTML='<h2 style="padding:100px">🏆 Event Finished!<br>Final Score: '+score+'</h2>';
+ }
+},1000);
+</script>
+</body>
+</html>
